@@ -1,8 +1,9 @@
 alias a='vibe --max-price 0.3'
 alias myskills="cd ~/ai-skills"
 alias viber='vibe -c --max-price 0.3 --trust --agent auto-approve'
-alias agr='source .ai/.env; agr-agent-rebuild'
 alias vip='vibe --max-price 0.3 --trust --agent auto-approve -p'
+alias viptsk='vibe --max-price 0.1 --trust --agent auto-approve --prompt-file .tsk'
+alias vipp='vibe --max-price 0.1 --trust --agent auto-approve --prompt-file'
 alias vipc='vibe -c -p'
 alias vigo='vibe --max-price 0.3 --trust --agent auto-approve -p go'
 alias vifb='vibe --max-price 0.3 --trust --agent auto-approve -p fb'
