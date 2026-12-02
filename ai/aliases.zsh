@@ -1,12 +1,22 @@
 alias a='vibe --model mistral-4-small --max-price 0.3'
 alias myskills="cd ~/ai-skills"
-alias viber='vibe -c --model mistral-4-small --max-price 0.3 --trust --agent auto-approve'
+
+
+alias vipl='vibe --model mistral-4-large--max-price 0.3 --trust --agent auto-approve -p'
+alias vipler='vibe -c --model mistral-4-large --max-price 0.3 --trust --agent auto-approve'
+alias vipltsk='vibe --model mistral-4-large --max-price 0.1 --trust --agent auto-approve --prompt-file .tsk'
+alias viplp='vibe --model mistral-4-large --max-price 0.1 --trust --agent auto-approve --prompt-file'
+alias viplc='vibe -c -p'
+alias viplgo='vibe --model mistral-4-large --max-price 0.3 --trust --agent auto-approve -p go'
+alias viplfb='vibe --model mistral-4-large --max-price 0.3 --trust --agent auto-approve -p fb'
+
 alias vip='vibe --model mistral-4-small --max-price 0.3 --trust --agent auto-approve -p'
+alias viper='vibe -c --model mistral-4-small --max-price 0.3 --trust --agent auto-approve'
 alias viptsk='vibe --model mistral-4-small --max-price 0.1 --trust --agent auto-approve --prompt-file .tsk'
 alias vipp='vibe --model mistral-4-small --max-price 0.1 --trust --agent auto-approve --prompt-file'
 alias vipc='vibe -c -p'
-alias vigo='vibe --model mistral-4-small --max-price 0.3 --trust --agent auto-approve -p go'
-alias vifb='vibe --model mistral-4-small --max-price 0.3 --trust --agent auto-approve -p fb'
+alias vipgo='vibe --model mistral-4-small --max-price 0.3 --trust --agent auto-approve -p go'
+alias vipfb='vibe --model mistral-4-small --max-price 0.3 --trust --agent auto-approve -p fb'
 
 alias agvip='agr; vibe -p'
 alias agvigo='agr; vibe -p go'
