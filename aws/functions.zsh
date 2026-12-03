@@ -203,11 +203,9 @@ fn_aws_list_all_created_resources() {
     echo ""
 
     # Function to safely add resources and deduplicate
-    local add_resource="
-    add_resource=$(cat <<'EOF'
+    add_resource() {
         local arn="$1"
         local name="$2"
-        # Check if already added
         local found=0
         for existing in "${retrieved_arns[@]}"; do
             [[ "$existing" == "$arn" ]] && { found=1; break; }
@@ -216,9 +214,7 @@ fn_aws_list_all_created_resources() {
             retrieved_arns+=("$arn")
             [[ -n "$name" ]] && echo "  • $name - $arn" || echo "  • $arn"
         fi
-EOF
-)
-    eval "$add_resource"
+    }
 
     # EC2 Instances
     echo "📊 EC2 Instances:"
@@ -227,7 +223,7 @@ EOF
     if [[ -n "$ec2_instances" ]]; then
         while IFS=$'\t' read -r instance_id type state launch_time; do
             local arn="arn:aws:ec2:$(aws configure get region 2>/dev/null || aws ec2 describe-availability-zones --query 'AvailabilityZones[0].RegionName' --output text 2>/dev/null):$(aws sts get-caller-identity --query 'Account' --output text 2>/dev/null):instance/$instance_id"
-            eval "$add_resource" "$arn" "EC2 Instance $instance_id ($type)"
+            add_resource "$arn" "EC2 Instance $instance_id ($type)"
         done <<< "$ec2_instances"
         total_resources=$((total_resources + $(echo "$ec2_instances" | grep -c . || echo 0)))
     else
@@ -242,7 +238,7 @@ EOF
     if [[ -n "$ec2_key_pairs" ]]; then
         while IFS=$'\t' read -r key_name fingerprint; do
             local arn="arn:aws:ec2:$(aws configure get region 2>/dev/null || aws ec2 describe-availability-zones --query 'AvailabilityZones[0].RegionName' --output text 2>/dev/null):$(aws sts get-caller-identity --query 'Account' --output text 2>/dev/null):key-pair/$key_name"
-            eval "$add_resource" "$arn" "EC2 Key Pair $key_name"
+            add_resource "$arn" "EC2 Key Pair $key_name"
         done <<< "$ec2_key_pairs"
         total_resources=$((total_resources + $(echo "$ec2_key_pairs" | grep -c . || echo 0)))
     else
@@ -257,7 +253,7 @@ EOF
     if [[ -n "$ec2_volumes" ]]; then
         while IFS=$'\t' read -r volume_id size state; do
             local arn="arn:aws:ec2:$(aws configure get region 2>/dev/null || aws ec2 describe-availability-zones --query 'AvailabilityZones[0].RegionName' --output text 2>/dev/null):$(aws sts get-caller-identity --query 'Account' --output text 2>/dev/null):volume/$volume_id"
-            eval "$add_resource" "$arn" "EBS Volume $volume_id ($size GB, $state)"
+            add_resource "$arn" "EBS Volume $volume_id ($size GB, $state)"
         done <<< "$ec2_volumes"
         total_resources=$((total_resources + $(echo "$ec2_volumes" | grep -c . || echo 0)))
     else
@@ -272,7 +268,7 @@ EOF
     if [[ -n "$ec2_sgs" ]]; then
         while IFS=$'\t' read -r group_id group_name; do
             local arn="arn:aws:ec2:$(aws configure get region 2>/dev/null || aws ec2 describe-availability-zones --query 'AvailabilityZones[0].RegionName' --output text 2>/dev/null):$(aws sts get-caller-identity --query 'Account' --output text 2>/dev/null):security-group/$group_id"
-            eval "$add_resource" "$arn" "Security Group $group_name"
+            add_resource "$arn" "Security Group $group_name"
         done <<< "$ec2_sgs"
         total_resources=$((total_resources + $(echo "$ec2_sgs" | grep -c . || echo 0)))
     else
@@ -287,7 +283,7 @@ EOF
     if [[ -n "$ec2_vpcs" ]]; then
         while IFS=$'\t' read -r vpc_id cidr; do
             local arn="arn:aws:ec2:$(aws configure get region 2>/dev/null || aws ec2 describe-availability-zones --query 'AvailabilityZones[0].RegionName' --output text 2>/dev/null):$(aws sts get-caller-identity --query 'Account' --output text 2>/dev/null):vpc/$vpc_id"
-            eval "$add_resource" "$arn" "VPC $vpc_id ($cidr)"
+            add_resource "$arn" "VPC $vpc_id ($cidr)"
         done <<< "$ec2_vpcs"
         total_resources=$((total_resources + $(echo "$ec2_vpcs" | grep -c . || echo 0)))
     else
@@ -302,7 +298,7 @@ EOF
     if [[ -n "$ec2_subnets" ]]; then
         while IFS=$'\t' read -r subnet_id vpc_id cidr; do
             local arn="arn:aws:ec2:$(aws configure get region 2>/dev/null || aws ec2 describe-availability-zones --query 'AvailabilityZones[0].RegionName' --output text 2>/dev/null):$(aws sts get-caller-identity --query 'Account' --output text 2>/dev/null):subnet/$subnet_id"
-            eval "$add_resource" "$arn" "Subnet $subnet_id"
+            add_resource "$arn" "Subnet $subnet_id"
         done <<< "$ec2_subnets"
         total_resources=$((total_resources + $(echo "$ec2_subnets" | grep -c . || echo 0)))
     else
@@ -318,7 +314,7 @@ EOF
         while IFS=$'\t' read -r func_name runtime last_modified; do
             local arn
             arn=$(aws lambda get-function --function-name "$func_name" --query 'Configuration.FunctionArn' --output text 2>/dev/null || echo "arn:aws:lambda:$(aws configure get region 2>/dev/null):$(aws sts get-caller-identity --query 'Account' --output text 2>/dev/null):function:$func_name")
-            eval "$add_resource" "$arn" "Lambda Function $func_name ($runtime)"
+            add_resource "$arn" "Lambda Function $func_name ($runtime)"
         done <<< "$lambda_functions"
         total_resources=$((total_resources + $(echo "$lambda_functions" | grep -c . || echo 0)))
     else
@@ -336,7 +332,7 @@ EOF
             # Skip buckets that look like AWS managed (aws- prefix or -logs suffix)
             if [[ ! "$bucket_name" =~ ^aws- ]] && [[ ! "$bucket_name" =~ -logs$ ]]; then
                 local arn="arn:aws:s3:::$bucket_name"
-                eval "$add_resource" "$arn" "S3 Bucket $bucket_name"
+                add_resource "$arn" "S3 Bucket $bucket_name"
                 bucket_count=$((bucket_count + 1))
             fi
         done <<< "$s3_buckets"
@@ -353,7 +349,7 @@ EOF
     if [[ -n "$iam_users" ]]; then
         while IFS= read -r user_name; do
             local arn="arn:aws:iam::$(aws sts get-caller-identity --query 'Account' --output text 2>/dev/null):user/$user_name"
-            eval "$add_resource" "$arn" "IAM User $user_name"
+            add_resource "$arn" "IAM User $user_name"
         done <<< "$iam_users"
         total_resources=$((total_resources + $(echo "$iam_users" | grep -c . || echo 0)))
     else
@@ -368,7 +364,7 @@ EOF
     if [[ -n "$iam_roles" ]]; then
         while IFS=$'\t' read -r role_name description; do
             local arn="arn:aws:iam::$(aws sts get-caller-identity --query 'Account' --output text 2>/dev/null):role/$role_name"
-            eval "$add_resource" "$arn" "IAM Role $role_name"
+            add_resource "$arn" "IAM Role $role_name"
         done <<< "$iam_roles"
         total_resources=$((total_resources + $(echo "$iam_roles" | grep -c . || echo 0)))
     else
@@ -383,7 +379,7 @@ EOF
     if [[ -n "$iam_policies" ]]; then
         while IFS=$'\t' read -r policy_name description; do
             local arn="arn:aws:iam::$(aws sts get-caller-identity --query 'Account' --output text 2>/dev/null):policy/$policy_name"
-            eval "$add_resource" "$arn" "IAM Policy $policy_name"
+            add_resource "$arn" "IAM Policy $policy_name"
         done <<< "$iam_policies"
         total_resources=$((total_resources + $(echo "$iam_policies" | grep -c . || echo 0)))
     else
@@ -398,7 +394,7 @@ EOF
     if [[ -n "$rds_instances" ]]; then
         while IFS=$'\t' read -r db_id class engine; do
             local arn=$(aws rds describe-db-instances --db-instance-identifier "$db_id" --query 'DBInstances[0].DBInstanceArn' --output text 2>/dev/null || echo "arn:aws:rds:$(aws configure get region 2>/dev/null):$(aws sts get-caller-identity --query 'Account' --output text 2>/dev/null):db:$db_id")
-            eval "$add_resource" "$arn" "RDS Instance $db_id ($class, $engine)"
+            add_resource "$arn" "RDS Instance $db_id ($class, $engine)"
         done <<< "$rds_instances"
         total_resources=$((total_resources + $(echo "$rds_instances" | grep -c . || echo 0)))
     else
@@ -413,7 +409,7 @@ EOF
     if [[ -n "$dynamodb_tables" ]]; then
         while IFS= read -r table_name; do
             local arn="arn:aws:dynamodb:$(aws configure get region 2>/dev/null):$(aws sts get-caller-identity --query 'Account' --output text 2>/dev/null):table/$table_name"
-            eval "$add_resource" "$arn" "DynamoDB Table $table_name"
+            add_resource "$arn" "DynamoDB Table $table_name"
         done <<< "$dynamodb_tables"
         total_resources=$((total_resources + $(echo "$dynamodb_tables" | grep -c . || echo 0)))
     else
@@ -429,7 +425,7 @@ EOF
         while IFS= read -r queue_url; do
             local queue_name=${queue_url##*/}
             local arn="arn:aws:sqs:$(aws configure get region 2>/dev/null):$(aws sts get-caller-identity --query 'Account' --output text 2>/dev/null):$queue_name"
-            eval "$add_resource" "$arn" "SQS Queue $queue_name"
+            add_resource "$arn" "SQS Queue $queue_name"
         done <<< "$sqs_queues"
         total_resources=$((total_resources + $(echo "$sqs_queues" | grep -c . || echo 0)))
     else
@@ -445,7 +441,7 @@ EOF
         while IFS= read -r topic_arn; do
             # Skip AWS managed SNS topics
             if [[ ! "$topic_arn" =~ :sns:[^:]+:aws- || ! "$topic_arn" =~ :sns:[^:]+:amazon. ]]; then
-                eval "$add_resource" "$topic_arn" "SNS Topic"
+                add_resource "$topic_arn" "SNS Topic"
             fi
         done <<< "$sns_topics"
         total_resources=$((total_resources + $(echo "$sns_topics" | grep -c . || echo 0)))
@@ -461,7 +457,7 @@ EOF
     if [[ -n "$cfn_stacks" ]]; then
         while IFS=$'\t' read -r stack_name status; do
             local arn="arn:aws:cloudformation:$(aws configure get region 2>/dev/null):$(aws sts get-caller-identity --query 'Account' --output text 2>/dev/null):stack/$stack_name"
-            eval "$add_resource" "$arn" "CloudFormation Stack $stack_name ($status)"
+            add_resource "$arn" "CloudFormation Stack $stack_name ($status)"
         done <<< "$cfn_stacks"
         total_resources=$((total_resources + $(echo "$cfn_stacks" | grep -c . || echo 0)))
     else
@@ -476,7 +472,7 @@ EOF
     if [[ -n "$ecr_repos" ]]; then
         while IFS= read -r repo_name; do
             local arn="arn:aws:ecr:$(aws configure get region 2>/dev/null):$(aws sts get-caller-identity --query 'Account' --output text 2>/dev/null):repository/$repo_name"
-            eval "$add_resource" "$arn" "ECR Repository $repo_name"
+            add_resource "$arn" "ECR Repository $repo_name"
         done <<< "$ecr_repos"
         total_resources=$((total_resources + $(echo "$ecr_repos" | grep -c . || echo 0)))
     else
@@ -492,7 +488,7 @@ EOF
         while IFS= read -r cluster_arn; do
             # Extract cluster name
             local cluster_name=${cluster_arn##*:}
-            eval "$add_resource" "$cluster_arn" "ECS Cluster $cluster_name"
+            add_resource "$cluster_arn" "ECS Cluster $cluster_name"
         done <<< "$ecs_clusters"
         total_resources=$((total_resources + $(echo "$ecs_clusters" | grep -c . || echo 0)))
     else
@@ -507,7 +503,7 @@ EOF
     if [[ -n "$api_gateway_apis" ]]; then
         while IFS=$'\t' read -r api_id name; do
             local arn="arn:aws:apigateway:$(aws configure get region 2>/dev/null):/restapis/$api_id"
-            eval "$add_resource" "$arn" "API Gateway $name"
+            add_resource "$arn" "API Gateway $name"
         done <<< "$api_gateway_apis"
         total_resources=$((total_resources + $(echo "$api_gateway_apis" | grep -c . || echo 0)))
     else
@@ -522,7 +518,7 @@ EOF
     if [[ -n "$scaling_targets" ]]; then
         while IFS=$'\t' read -r resource_id namespace; do
             local arn="arn:aws:autoscaling:$(aws configure get region 2>/dev/null):$(aws sts get-caller-identity --query 'Account' --output text 2>/dev/null):resource:$namespace/$resource_id"
-            eval "$add_resource" "$arn" "Auto Scaling Target ($namespace): $resource_id"
+            add_resource "$arn" "Auto Scaling Target ($namespace): $resource_id"
         done <<< "$scaling_targets"
         total_resources=$((total_resources + $(echo "$scaling_targets" | grep -c . || echo 0)))
     else
