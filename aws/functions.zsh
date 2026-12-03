@@ -184,3 +184,77 @@ fn_aws_attach_sg_to_ec2() {
     --groups "${groups[@]}"
 }
 
+
+fn_aws_list_all_created_resources() {
+    local start_time end_time duration
+    start_time=$(date +%s)
+
+    echo "🔍 Scanning AWS account for user-created resources using AWS Resource Explorer..."
+    echo "=================================================="
+
+    local total_resources=0
+    local retrieved_arns=()
+
+    if ! command -v aws &>/dev/null; then
+        echo "❌ AWS CLI is not installed. Please install it to use this function."
+        return 1
+    fi
+
+    if ! aws resource-explorer-2 list-views --output text 2>/dev/null | grep -q "\.default$"; then
+        echo "❌ No default AWS Resource Explorer view found in this account/Region."
+        echo "Please set up AWS Resource Explorer before using this function."
+        return 1
+    fi
+
+    echo "🔎 Querying AWS Resource Explorer..."
+
+    local response_json
+    response_json=$(aws resource-explorer-2 search --query "arn:aws:*" --output json 2>/dev/null) || {
+        echo "❌ Failed to query AWS Resource Explorer."
+        return 1
+    }
+
+    local arns
+    arns=$(printf '%s\n' "${response_json}" | jq -r '.resources[].arn // empty' 2>/dev/null)
+    if [[ -z "${arns}" ]]; then
+        echo "No AWS resources found or AWS Resource Explorer has no data."
+        echo "=================================================="
+        return 0
+    fi
+
+    local filtered_arns
+    filtered_arns=$(printf '%s\n' "$arns" | \
+        grep -Ev "arn:aws:(iam::aws:|support:|a4b:|ses:)|" || true)
+
+    local count
+    count=$(printf "%s\n" "$filtered_arns" | grep -c . || true)
+
+    if [[ ${count} -gt 0 ]]; then
+        total_resources=${count}
+        echo "✅ Found ${total_resources} user-created resource(s) via AWS Resource Explorer."
+        retrieved_arns=(${(f)filtered_arns})
+    else
+        echo "✅ No user-created resources detected (everything filtered out as built-in)."
+        retrieved_arns=()
+    fi
+
+    end_time=$(date +%s)
+    duration=$((end_time - start_time))
+
+    echo "=================================================="
+    echo "✅ Scan complete!"
+    echo "Total user-created resources found: ${total_resources}"
+    echo "Duration: ${duration} seconds"
+    echo ""
+    if [[ ${#retrieved_arns[@]} -gt 0 ]] && [[ "${total_resources}" -le 10 ]]; then
+        echo "Resources:"
+        printf '  • %s\n' "${retrieved_arns[@]}"
+        echo ""
+    fi
+}
+
+if [[ -n "${ZSH_VERSION}" ]]; then
+    autoload -U compinit
+    compinit
+fi
+
