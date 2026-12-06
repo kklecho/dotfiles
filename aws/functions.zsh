@@ -19,6 +19,17 @@ function fn_aws_allow_ip_ssh() {
         --cidr $ip/32
 }
 
+function fn_aws_allow_ip_to_sg() {
+    sg_id=$1
+    myip=$(curl -s https://checkip.amazonaws.com/)
+    ip=${2:-$myip}
+    aws ec2 authorize-security-group-ingress \
+        --group-id $sg_id \
+        --protocol tcp \
+        --port 22 \
+        --cidr $ip/32
+}
+
 function ec2-list-amis-ubuntu() {
 
     aws ec2 describe-images \
