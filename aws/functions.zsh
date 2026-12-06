@@ -46,6 +46,13 @@ function ec2-list-amis-debian-trixie() {
         --query 'Images[*].[ImageId,CreationDate,Name,Description]'
 }
 
+function fn_aws_ec2_list_amis_debian_eu_west_1() {
+    aws ec2 describe-images \
+        --region eu-west-1 \
+        --owners "136693071363" \
+        --output table \
+        --query 'Images[*].[ImageId,CreationDate,Name,Description]'
+}
 
 
 function ec2-create-dev-instance() {
@@ -84,7 +91,7 @@ fn_aws_list_ec2_instance_ids() {
 fn_aws_list_ec2_instance_names() {
     local instance_name="$1"
     aws ec2 describe-instances \
-      --query 'Reservations[].Instances[].{Name: Tags[?Key==`Name`].Value[] | [0]}' \
+      --query 'Reservations[].Instances[].{Id: InstanceId, Name: Tags[?Key==`Name`].Value[] | [0]}' \
       --output text
 }
 
