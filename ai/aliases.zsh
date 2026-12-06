@@ -1,6 +1,6 @@
 alias a='vibe --model mistral-4-small --max-price 0.3'
 alias myskills="cd ~/ai-skills"
-
+alias agc-agents-combine="cat ~/AGENTS.md >> AGENTS.md.n 2>/dev/null && cat ./AGENTS.md >> AGENTS.md.n 2>/dev/null && mv AGENTS.md.n AGENTS.md"
 
 alias vipl='vibe --model mistral-large --max-price 0.3 --trust --agent auto-approve -p'
 alias vipler='vibe -c --model mistral-large --max-price 0.3 --trust --agent auto-approve'
