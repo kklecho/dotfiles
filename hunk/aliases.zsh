@@ -1,2 +1,2 @@
-alias ,="hunk diff"
+alias ,="hunk diff --watch"
 
