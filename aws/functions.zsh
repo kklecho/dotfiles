@@ -13,6 +13,7 @@ function fn_aws_allow_ip_to_sg() {
     sg_id=${1:-$AWS_SG_SSH_SELECTED_IPS}
     myip=$(curl -s https://checkip.amazonaws.com/)
     ip=${2:-$myip}
+    echo "Allowing $ip on $sg:"
     aws ec2 authorize-security-group-ingress \
         --group-id $sg_id \
         --protocol tcp \
@@ -20,8 +21,7 @@ function fn_aws_allow_ip_to_sg() {
         --cidr $ip/32
 }
 
-function ec2-list-amis-ubuntu() {
-
+function fn_aws_list_amis_ubuntu() {
     aws ec2 describe-images \
         --region eu-west-1 \
         --filters Name=name,Values=ubuntu \
@@ -29,7 +29,7 @@ function ec2-list-amis-ubuntu() {
         --query 'Images[*].[ImageId,CreationDate,Name,Description]'
 }
 
-function ec2-list-amis-debian-bookworm() {
+function fn_aws_list_amis_bookworm() {
     aws ec2 describe-images \
         --region eu-west-1 \
         --owners "136693071363" \
@@ -38,7 +38,7 @@ function ec2-list-amis-debian-bookworm() {
         --query 'Images[*].[ImageId,CreationDate,Name,Description]'
 }
 
-function ec2-list-amis-debian-trixie() {
+function fn_aws_list_amis_trixie() {
     aws ec2 describe-images \
         --region eu-west-1 \
         --owners "136693071363" \
@@ -55,8 +55,7 @@ function fn_aws_ec2_list_amis_debian_eu_west_1() {
         --query 'Images[*].[ImageId,CreationDate,Name,Description]'
 }
 
-
-function ec2-create-dev-instance() {
+function fn_aws_create_dev_instance() {
 
     vpcid="vpc-bc785fda"
     snetid="subnet-f17616b9"
@@ -95,7 +94,8 @@ function fn_aws_list_ec2_instance() {
       --query 'Reservations[].Instances[].{
           Id: InstanceId, 
           ip: PublicIpAddress, 
-          Name: Tags[?Key==`Name`].Value[] | [0]
+          Name: Tags[?Key==`Name`].Value[] | [0],
+          State: State.Name
         }' \
       --output text
 }
