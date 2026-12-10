@@ -1,26 +1,16 @@
 #!/bin/bash
 
-function labiallow() {
-
-    aws ec2 authorize-security-group-ingress \
-        --group-id $LAB_EC2_INSTANCE_SEC_GROUP_INBOUND \
-        --protocol tcp \
-        --port 22 \
-        --cidr $(curl -s https://checkip.amazonaws.com/)/32
-}
-
-function fn_aws_allow_ip_ssh() {
-    myip=$(curl -s https://checkip.amazonaws.com/)
-    ip=${1:-$myip}
-    aws ec2 authorize-security-group-ingress \
-        --group-id $AWS_SG_SSH_SELECTED_IPS \
-        --protocol tcp \
-        --port 22 \
-        --cidr $ip/32
-}
+# function labiallow() {
+# 
+#     aws ec2 authorize-security-group-ingress \
+#         --group-id $LAB_EC2_INSTANCE_SEC_GROUP_INBOUND \
+#         --protocol tcp \
+#         --port 22 \
+#         --cidr $(curl -s https://checkip.amazonaws.com/)/32
+# }
 
 function fn_aws_allow_ip_to_sg() {
-    sg_id=$1
+    sg_id=${1:-$AWS_SG_SSH_SELECTED_IPS}
     myip=$(curl -s https://checkip.amazonaws.com/)
     ip=${2:-$myip}
     aws ec2 authorize-security-group-ingress \
@@ -92,21 +82,25 @@ function ec2-create-dev-instance() {
 
 }
 
-fn_aws_list_ec2_instance_ids() {
+# fn_aws_list_ec2_instance_ids() {
+#     local instance_name="$1"
+#     aws ec2 describe-instances \
+#       --query "Reservations[].Instances[].InstanceId" \
+#       --output text
+# }
+
+function fn_aws_list_ec2_instance() {
     local instance_name="$1"
     aws ec2 describe-instances \
-      --query "Reservations[].Instances[].InstanceId" \
+      --query 'Reservations[].Instances[].{
+          Id: InstanceId, 
+          ip: PublicIpAddress, 
+          Name: Tags[?Key==`Name`].Value[] | [0]
+        }' \
       --output text
 }
 
-fn_aws_list_ec2_instance_names() {
-    local instance_name="$1"
-    aws ec2 describe-instances \
-      --query 'Reservations[].Instances[].{Id: InstanceId, Name: Tags[?Key==`Name`].Value[] | [0]}' \
-      --output text
-}
-
-fn_aws_get_ec2_instance_id() {
+function fn_aws_get_ec2_instance_id() {
     local instance_name="$1"
     aws ec2 describe-instances \
         --filters "Name=tag:Name,Values=$instance_name" \
@@ -114,7 +108,7 @@ fn_aws_get_ec2_instance_id() {
         --output text
 }
 
-fn_aws_get_ec2_public_ip() {
+function fn_aws_get_ec2_public_ip() {
     local instance_name="$1"
     aws ec2 describe-instances \
         --filters "Name=tag:Name,Values=$instance_name" \
@@ -122,7 +116,7 @@ fn_aws_get_ec2_public_ip() {
         --output text
 }
 
-fn_aws_start_and_add_ec2_to_hosts() {
+function fn_aws_start_and_add_ec2_to_hosts() {
     local instance_name="$1"
     local host_name="$2"
     
@@ -151,7 +145,7 @@ fn_aws_start_and_add_ec2_to_hosts() {
     echo 'sudo sed -i "s/^.*'"${host_name}"'\\s*$/'"${public_ip}"'\    '"${host_name}"'/" /etc/hosts'
 }
 
-fn_aws_stop_ec2() {
+function fn_aws_stop_ec2() {
     local instance_name="$1"
     
     local instance_id=$(fn_aws_get_ec2_instance_id "$instance_name")
@@ -168,7 +162,7 @@ fn_aws_stop_ec2() {
     echo "Instance is now stopped."
 }
 
-fn_aws_attach_sg_to_ec2() {
+function fn_aws_attach_sg_to_ec2() {
   if [[ $# -ne 2 || -z ${1:-} || -z ${2:-} ]]; then
     printf 'Usage: fn_aws_ec2_attach_sg <security-group-id> <instance-id> 
 ' >&2
@@ -202,7 +196,7 @@ fn_aws_attach_sg_to_ec2() {
     --groups "${groups[@]}"
 }
 
-fn_aws_list_all_created_resources() {
+function fn_aws_list_all_created_resources() {
     local start_time end_time duration
     start_time=$(date +%s)
 
