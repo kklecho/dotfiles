@@ -15,6 +15,18 @@ function fn_aiag_ip_pull() {
     cat ~/.aiagsrc >> ~/.localrc
 }
 
+function fn_agbox_push() {
+  src_path=$1
+  agbox_path=$2
+  rsync -av "$src_path" "$AGBOX":"$agbox_path"
+}
+
+function fn_agbox_pull() {
+  agbox_path=$1
+  dst_path=$2
+  rsync -av "$AGBOX":"$agbox_path" "$dst_path"
+}
+
 # function fn_agr_mini() {
 #   fn_rebuild_agent_files
 #   ( 
