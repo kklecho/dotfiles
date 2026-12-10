@@ -13,7 +13,7 @@ function fn_aws_allow_ip_to_sg() {
     sg_id=${1:-$AWS_SG_SSH_SELECTED_IPS}
     myip=$(curl -s https://checkip.amazonaws.com/)
     ip=${2:-$myip}
-    echo "Allowing $ip on $sg:"
+    echo "Allowing $ip on $sg_id:"
     aws ec2 authorize-security-group-ingress \
         --group-id $sg_id \
         --protocol tcp \
