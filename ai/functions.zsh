@@ -24,7 +24,7 @@ function fn_agbox_push() {
     --exclude .ssh \
     --exclude .env \
     --exclude id_* \
-    --exclude *secrets*
+    --exclude *secrets* \
     "$src_path" "$AGBOX":"$agbox_path"
 }
 
@@ -37,6 +37,7 @@ function fn_agbox_pull() {
     --exclude .ssh \
     --exclude .env \
     --exclude id_* \
+    --exclude *secrets* \
     "$AGBOX":"$agbox_path" "$dst_path"
 }
 
