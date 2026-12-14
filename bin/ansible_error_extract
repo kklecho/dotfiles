@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""
+Extract ansible task names and any error/warning lines per failed or problematic task.
+Usage:
+  python3 ansible_error_extract ansible_stdout.txt
+  ansible-playbook playbook.yml | python3 ansible_error_extract
+"""
+
+import sys
+import re
+
+
+def main():
+    task_current = ""
+    task_name = ""
+    errors = []
+    in_error_block = False
+
+    for raw_line in sys.stdin:
+        line = raw_line.replace('\r', '')
+
+        m = re.match(r'^TASK \[([^\]]+)\]', line)
+        if m:
+            task_name = m.group(1).strip()
+            errors.clear()
+            task_current = f"Task: {task_name}\n"
+            continue
+
+        lower = line.lower()
+        if (
+            'fatal:' in line
+            or 'msg:' in line
+            or re.search(r'failed\s*=\s*1', line, re.IGNORECASE)
+            or re.search(r'error\s*\[', line, re.IGNORECASE)
+            or 'error' in lower
+            or 'warning:' in line
+        ):
+            errors.append(line.rstrip('\n'))
+            in_error_block = True
+            continue
+
+        if in_error_block and line.startswith(' '):
+            errors.append(line.rstrip('\n'))
+            continue
+
+        if line.strip() == "":
+            in_error_block = False
+
+    for msg in errors:
+        sys.stdout.write('---\n')
+        sys.stdout.write(task_current)
+        sys.stdout.write('Details:\n')
+        sys.stdout.write(msg)
+        sys.stdout.write('\n')
+
+
+if __name__ == '__main__':
+    main()
