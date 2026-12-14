@@ -1,0 +1,2 @@
+alias glow='glow -p'
+
