@@ -3,18 +3,18 @@ alias myskills="cd ~/ai-skills"
 alias agc-agents-combine="cat ~/AGENTS.md >> AGENTS.md.n 2>/dev/null && cat ./AGENTS.md >> AGENTS.md.n 2>/dev/null && mv AGENTS.md.n AGENTS.md"
 
 alias vipl='vibe --model mistral-large --max-price 0.3 --trust --agent auto-approve -p'
-alias vipler='vibe -c --model mistral-large --max-price 0.3 --trust --agent auto-approve'
 alias vipltsk='vibe --model mistral-large --max-price 0.1 --trust --agent auto-approve --prompt-file .tsk'
 alias ,l=vipltsk
+alias viple='vip "Fix error described in ./.error"'
 alias viplp='vibe --model mistral-large --max-price 0.1 --trust --agent auto-approve --prompt-file'
 alias viplc='vibe -c -p'
 alias viplgo='vibe --model mistral-large --max-price 0.3 --trust --agent auto-approve -p go'
 alias viplfb='vibe --model mistral-large --max-price 0.3 --trust --agent auto-approve -p fb'
 
 alias vip='vibe --model mistral-4-small --max-price 0.3 --trust --agent auto-approve -p'
-alias viper='vibe -c --model mistral-4-small --max-price 0.3 --trust --agent auto-approve'
 alias viptsk='vibe --model mistral-4-small --max-price 0.1 --trust --agent auto-approve --prompt-file .tsk'
 alias ,=viptsk
+alias vipe='vip "Fix error described in ./.error"'
 alias vipp='vibe --model mistral-4-small --max-price 0.1 --trust --agent auto-approve --prompt-file'
 alias vipc='vibe -c -p'
 alias vipgo='vibe --model mistral-4-small --max-price 0.3 --trust --agent auto-approve -p go'
@@ -61,3 +61,4 @@ alias cxe="codex e"
 alias cxr="codex resume"
 alias cg="codex e go"
 alias et='vim .tsk'
+alias ee='vim .error'
