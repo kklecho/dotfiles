@@ -5,7 +5,7 @@ alias agc-agents-combine="cat ~/AGENTS.md >> AGENTS.md.n 2>/dev/null && cat ./AG
 alias vipl='vibe --model mistral-large --max-price 0.3 --trust --agent auto-approve -p'
 alias vipltsk='vibe --model mistral-large --max-price 0.1 --trust --agent auto-approve --prompt-file .tsk'
 alias ,l=vipltsk
-alias viple='vipl "Fix error described in `./.error` 
+alias viple='vipl "Fix error described in '"'./.error'"'
 dditional guidance:
 - Do not produce summary, just say '"'OK'"' when you are  done.
 - Limit your chain of thoughts to consise and relevant facts and thoughts. Eliminate any decorative language.
@@ -18,7 +18,7 @@ alias viplfb='vibe --model mistral-large --max-price 0.3 --trust --agent auto-ap
 alias vip='vibe --model mistral-4-small --max-price 0.3 --trust --agent auto-approve -p'
 alias viptsk='vibe --model mistral-4-small --max-price 0.1 --trust --agent auto-approve --prompt-file .tsk'
 alias ,=viptsk
-alias vipe='vip "Fix error described in `./.error` 
+alias vipe='vip "Fix error described in '"'./.error'"' 
 dditional guidance:
 - Do not produce summary, just say '"'OK'"' when you are  done.
 - Limit your chain of thoughts to consise and relevant facts and thoughts. Eliminate any decorative language.
