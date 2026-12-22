@@ -109,7 +109,7 @@ function fn_aws_get_sg_id_by_name() {
         --output text
 }
 
-function fn_aws_get_ec2_instance_id() {
+function fn_aws_get_ec2_instance_id_by_name() {
     local instance_name="$1"
     aws ec2 describe-instances \
         --filters "Name=tag:Name,Values=$instance_name" \
@@ -117,7 +117,7 @@ function fn_aws_get_ec2_instance_id() {
         --output text
 }
 
-function fn_aws_get_ec2_public_ip() {
+function fn_aws_get_ec2_public_ip_by_name() {
     local instance_name="$1"
     aws ec2 describe-instances \
         --filters "Name=tag:Name,Values=$instance_name" \
@@ -129,7 +129,7 @@ function fn_aws_start_and_add_ec2_to_hosts() {
     local instance_name="$1"
     local host_name="$2"
     
-    local instance_id=$(fn_aws_get_ec2_instance_id "$instance_name")
+    local instance_id=$(fn_aws_get_ec2_instance_id_by_name "$instance_name")
     if [[ -z "$instance_id" ]]; then
         echo "Error: Instance with name '$instance_name' not found."
         return 1
@@ -142,7 +142,7 @@ function fn_aws_start_and_add_ec2_to_hosts() {
     aws ec2 wait instance-running --instance-ids "$instance_id"
     echo "Instance is now running."
     
-    local public_ip=$(fn_aws_get_ec2_public_ip "$instance_name")
+    local public_ip=$(fn_aws_get_ec2_public_ip_by_name "$instance_name")
     if [[ -z "$public_ip" ]]; then
         echo "Error: Public IP for instance '$instance_name' not found."
         return 1
@@ -157,7 +157,7 @@ function fn_aws_start_and_add_ec2_to_hosts() {
 function fn_aws_stop_ec2() {
     local instance_name="$1"
     
-    local instance_id=$(fn_aws_get_ec2_instance_id "$instance_name")
+    local instance_id=$(fn_aws_get_ec2_instance_id_by_name "$instance_name")
     if [[ -z "$instance_id" ]]; then
         echo "Error: Instance with name '$instance_name' not found."
         return 1

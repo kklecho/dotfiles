@@ -28,7 +28,7 @@ alias u+x="chmod u+x"
 
 alias phps="docker-compose run php_server bash"
 
-alias dev='ssh kkl@$(fn_aws_get_ec2_public_ip dev)'
+alias dev='ssh kkl@$(fn_aws_get_ec2_public_ip_by_name dev)'
 alias devup="ec2up $DEV_EC2_INSTANCE"
 alias devdown="ec2down $DEV_EC2_INSTANCE"
 
@@ -44,5 +44,5 @@ alias tt="test-all"
 alias ttt="test-all-and-pre-commit"
 alias srenv="source .env"
 alias scratchit=fn_scratch_here
-alias devsync='rsync -av kkl@$(fn_aws_get_ec2_public_ip dev):~/lake/ ~/lake/'
+alias devsync='rsync -av kkl@$(fn_aws_get_ec2_public_ip_by_name dev):~/lake/ ~/lake/'
 

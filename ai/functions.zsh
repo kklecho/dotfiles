@@ -1,6 +1,6 @@
 function fn_aiag_ip_push() {
-    ip_mini=$(fn_aws_get_ec2_public_ip aiag-mini-kkl-cloud)
-    ip_std=$(fn_aws_get_ec2_public_ip aiag-std-kkl-cloud)
+    ip_mini=$(fn_aws_get_ec2_public_ip_by_name aiag-mini-kkl-cloud)
+    ip_std=$(fn_aws_get_ec2_public_ip_by_name aiag-std-kkl-cloud)
     ssh kshishkin@kei 'rm .aiags 2>/dev/null'
     ssh kshishkin@kei 'rm .aiagsrc 2>/dev/null'
     ssh kshishkin@kei "echo ${ip_mini} aiag-mini-kkl-cloud >> .aiags"
