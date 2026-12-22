@@ -100,6 +100,15 @@ function fn_aws_list_ec2_instance() {
       --output text
 }
 
+function fn_aws_get_sg_id_by_name() {
+    local name="$1"
+
+    aws ec2 describe-security-groups \
+        --filters "Name=tag:Name,Values=$name" \
+        --query='SecurityGroups[].GroupId' \
+        --output text
+}
+
 function fn_aws_get_ec2_instance_id() {
     local instance_name="$1"
     aws ec2 describe-instances \
