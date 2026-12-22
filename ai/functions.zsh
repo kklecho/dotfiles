@@ -23,7 +23,7 @@ function fn_agbox_push() {
     --exclude .git \
     --exclude .ssh \
     --exclude .env \
-    "$src_path" "$AGBOX":"$agbox_path"
+    "$src_path" "$AGBOX_USERHOST":"$agbox_path"
 }
 
 function fn_agbox_pull() {
@@ -34,7 +34,7 @@ function fn_agbox_pull() {
     --exclude .git \
     --exclude .ssh \
     --exclude .env \
-    "$AGBOX":"$agbox_path" "$dst_path"
+    "$AGBOX_USERHOST":"$agbox_path" "$dst_path"
 }
 
 # function fn_agr_mini() {
@@ -119,4 +119,42 @@ fn_next_task() {
     tail -n +2 "$source_file" > "$source_file.tmp" && mv "$source_file.tmp" "$source_file"
 
     echo "First line moved from '$source_file' to '$target_file'."
+}
+
+function fn_agb_link_info() {
+  echo 'echo "export AGBOX_USERHOST='"${AGBOX_USERHOST}"'" >> ~/.agboxrc'
+  echo 'echo '"'"'
+function fn_agbox_push() {
+  src_path=$1
+  agbox_path=$2
+  rsync -av \
+    --cvs-exclude \
+    --exclude .git \
+    --exclude .ssh \
+    --exclude .env \
+    "$src_path" "$AGBOX_USERHOST":"$agbox_path"
+}
+'"'"' >> ~/.agboxrc
+  '
+  echo 'echo '"'"'
+function fn_agbox_pull() {
+  agbox_path=$1
+  dst_path=$2
+  rsync -av \
+    --cvs-exclude \
+    --exclude .git \
+    --exclude .ssh \
+    --exclude .env \
+    "$AGBOX_USERHOST":"$agbox_path" "$dst_path"
+}
+'"'"' >> ~/.agboxrc
+  '
+  echo 'export agl-agbox-pull="source ~/.agboxrc;fn_agbox_pull" >> ~/.agboxrc'
+  echo 'export agp-agbox-push="source ~/.agboxrc;fn_agbox_push" >> ~/.agboxrc'
+
+  echo 'echo '"'"' if [ -f $HOME/.agboxrc ]; then
+        source $HOME/.agboxrc
+  fi
+  '"'"' >> ~/.bashrc
+  '
 }

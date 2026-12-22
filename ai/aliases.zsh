@@ -34,8 +34,8 @@ alias agvifb='agr; vibe -p fb'
 alias agb='ssh a@"$(fn_aws_get_ec2_public_ip agbox)"'
 alias agup='ec2up $(fn_aws_get_ec2_instance_id agbox)'
 alias agb-admin='ssh admin@"$(fn_aws_get_ec2_public_ip agbox)"'
-alias agb-push=fn_agbox_push
-alias agb-pull=fn_agbox_pull
+alias agp-agbox-push=fn_agbox_push
+alias agl-agbox-pull=fn_agbox_pull
 alias caiaga='ssh a@$HOST_CAIAGM'
 alias caiagal='sshl 8080:127.0.0.1:8000 a@$HOST_CAIAGM'
 alias caiagsl='sshl 8080:127.0.0.1:8000 a@$HOST_CAIAGS'
@@ -49,8 +49,6 @@ alias aiagb-std='(ssh b@$HOST_CAIAGS)'
 
 alias aiagupm='(cd $PTH_AIAG_MINI; vagrant up)'
 alias aiagups='(cd $PTH_AIAG_STD; vagrant up)'
-
-
 alias caiagboxup='fn_aws_start_and_add_ec2_to_hosts agbox-cloud; echo "now:\ncaiagip-push; caiagip-pull; srclocalrc"'
 alias caiagupm='fn_aws_start_and_add_ec2_to_hosts aiag-mini-kkl-cloud aiag-mini-kkl-cloud; echo "now:\ncaiagip-push; caiagip-pull; srclocalrc"'
 alias caiagups='fn_aws_start_and_add_ec2_to_hosts aiag-std-kkl-cloud aiag-std-kkl-cloud; echo "now:\ncaiagip-push; caiagip-pull; srclocalrc"'
@@ -70,3 +68,4 @@ alias cxr="codex resume"
 alias cg="codex e go"
 alias et='vim .tsk'
 alias ee='vim .error'
+alias agb-link-info=fn_agb_link_info
