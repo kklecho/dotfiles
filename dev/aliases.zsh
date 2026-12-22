@@ -1,16 +1,5 @@
 alias ec="export EDITOR=code"
 alias ev="export EDITOR=vim"
-alias es="export EDITOR=phpstorm"
-alias ,t="~/,t"
-alias ,t2="~/,t2"
-alias ,t2e="e ~/,t2"
-alias ,te="e ~/,t"
-alias ,l="~/,l"
-alias ,l2="~/,l2"
-alias ,l2e="e ~/,l2"
-alias ,le="e ~/,l"
-alias ,py="./,py"
-alias ,s="./,s"
 
 # break long cli into multiple lines (useful for aws)
 alias clibreak="sed -i.bak 's/ -- \\\\\n --/g'"
